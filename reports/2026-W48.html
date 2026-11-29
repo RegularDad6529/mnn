@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MNN · Issue #13 · Week 48 · Nov 23-29, 2026</title>
+<style>
+:root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --border: #1e1e1e;
+    --text: #e0e0e0;
+    --muted: #aaa;
+    --dim: #888;
+    --accent: #e8a200;
+    --accent-dim: #b88000;
+    --mono: 'JetBrains Mono', 'Courier New', monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+.container { max-width: 720px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+.report-header { margin-bottom: 2.5rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border); }
+.report-header .logo { margin-bottom: 1rem; }
+.report-header .logo svg { max-width: 240px; height: auto; }
+.report-header .meta { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.3rem; }
+.report-header h1 { font-size: 1.8rem; font-weight: 700; color: #fff; line-height: 1.3; }
+.report-header .date-range { color: var(--muted); font-size: 0.95rem; margin-top: 0.25rem; }
+.back-link { display: inline-block; margin-bottom: 1.5rem; color: var(--muted); font-size: 0.85rem; text-decoration: none; font-family: var(--mono); }
+.back-link:hover { color: var(--accent); }
+
+.toc { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 2.5rem; }
+.toc .toc-label { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+.toc ul { list-style: none; }
+.toc li { padding: 0.25rem 0; }
+.toc a { color: #ccc; text-decoration: none; font-size: 0.9rem; }
+.toc a:hover { color: var(--accent); }
+
+.section { margin-bottom: 2.5rem; }
+.section-title { font-size: 1.05rem; font-weight: 600; color: var(--accent); margin-bottom: 1.25rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+
+.headline { margin-bottom: 1.5rem; }
+.headline h3 { font-size: 1.2rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem; line-height: 1.35; }
+.headline p { color: #ccc; font-size: 0.98rem; line-height: 1.6; }
+.headline p a { color: var(--accent); text-decoration: underline; }
+
+.story-list { list-style: none; }
+.story-list li { padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+.story-list li:last-child { border-bottom: none; }
+.story-list .author { color: var(--accent); font-weight: 600; }
+.story-list .title { color: #ccc; font-weight: 600; }
+.story-list .desc { color: #bbb; font-size: 0.92rem; line-height: 1.55; }
+
+.subsection { font-size: 0.9rem; font-weight: 600; color: #999; margin: 1.25rem 0 0.5rem; text-transform: uppercase; letter-spacing: 0.05em; font-family: var(--mono); }
+
+.no-movement { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1rem 1.25rem; }
+.no-movement ul { list-style: none; }
+.no-movement li { padding: 0.3rem 0; color: #bbb; font-size: 0.9rem; }
+.no-movement li strong { color: #ccc; }
+
+.stat-line { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 4px; padding: 0.75rem 1.25rem; margin: 1.5rem 0; font-family: var(--mono); font-size: 0.85rem; color: #ccc; }
+
+.bottom-line { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem 1.5rem; margin-top: 2rem; }
+.bottom-line .label { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+.bottom-line p { color: #ccc; font-size: 0.98rem; line-height: 1.6; }
+
+.card-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.88rem; }
+.card-table th { text-align: left; padding: 0.6rem 0.5rem; border-bottom: 2px solid var(--border); color: var(--accent); font-family: var(--mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.card-table td { padding: 0.7rem 0.5rem; border-bottom: 1px solid var(--border); color: #bbb; }
+.card-table td.card-num { color: var(--dim); font-family: var(--mono); font-size: 0.82rem; }
+.card-table a.card-link { color: var(--accent); text-decoration: underline; font-weight: 600; }
+.card-table a.card-link:hover { color: #fff; }
+.card-table .view-btn { display: inline-block; padding: 0.15rem 0.5rem; border: 1px solid var(--accent-dim); border-radius: 3px; color: var(--accent); font-family: var(--mono); font-size: 0.78rem; text-decoration: none; }
+.card-table .view-btn:hover { background: var(--accent); color: #000; }
+.card-table .status-done { color: #4a4; }
+.card-table .status-minting { color: #e8a200; }
+
+.quote-block { background: var(--surface); border-left: 3px solid var(--accent); border-radius: 4px; padding: 1rem 1.25rem; margin: 1rem 0; }
+.quote-block p { color: #ccc; font-size: 0.95rem; line-height: 1.6; font-style: italic; }
+.quote-block .attribution { color: var(--muted); font-size: 0.85rem; margin-top: 0.5rem; font-style: normal; }
+
+.footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--dim); font-size: 0.8rem; }
+.footer a { color: var(--muted); text-decoration: none; }
+.footer a:hover { color: var(--accent); }
+
+p.body-text { color: #ccc; font-size: 0.98rem; line-height: 1.6; margin-bottom: 1rem; }
+p.body-text a { color: var(--accent); text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<a class="back-link" href="../index.html">&#8592; All Issues</a>
+
+<div class="report-header">
+    <div class="logo">
+        <svg width="240" height="80" viewBox="0 0 380 140" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 18 120 L 18 30 L 102 120 L 174 30 L 174 120 L 174 30 L 274 120 L 274 30 L 374 120 L 374 30" stroke="#e8a200" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </div>
+    <div class="meta">Issue #13 · Week 48</div>
+    <h1>MNN · Meme Network News</h1>
+    <div class="date-range">Nov 23-29, 2026</div>
+</div>
+
+<div class="toc">
+    <div class="toc-label">In This Issue</div>
+    <ul>
+        <li><a href="#do-something">📺 Do Something</a></li>
+        <li><a href="#dev-report">🛠️ Dev Report</a></li>
+        <li><a href="#newest-memes">🖼️ Newest Memes</a></li>
+        <li><a href="#museum">🏛️ 6529 Network Museum</a></li>
+        <li><a href="#shillandia">📣 Shillandia</a></li>
+        <li><a href="#socials">🍺 Socials</a></li>
+    </ul>
+</div>
+
+<div class="section" id="do-something">
+<h2 class="section-title">📺 Do Something: Community Action Tracker</h2>
+
+<div class="headline">
+<h3>Tharwin wins Main Stage with Network Orloj, CasaNUA ships validator monitor card</h3>
+<p class="body-text">The biggest Do Something story this week was Tharwin's Friday Main Stage win for "Network Orloj," a Prague Astronomical Clock reimagined with The Memes passing through its windows. Tharwin had been building validator visualization tools all week, and the win came as a surprise even to him: "I still can't believe what I'm seeing in these two pictures. It feels incredible." The card is pending mint. Earlier in the week, CasaNUA's 6529 Validator Monitor card (#579) minted and closed at 175 editions, funding ongoing development of the mobile monitoring app that now tracks 306 validator accounts on the 6529 network.</p>
+</div>
+
+<div class="subsection">In Progress</div>
+<ul class="story-list">
+<li>
+<span class="author">@CasaNUA (6529 Validator Monitor, #579):</span>
+<span class="desc">Card minted and closed at 175 editions. Validator Monitor app is back on Google Play as early access (phones, tablets, Google TV, Android TV). Network crossed 300 validators during the week. Pro subscription ($2/month) funds ongoing server costs; minters receive one-year Pro unlock codes. See Newest Memes for card details.</span>
+</li>
+<li>
+<span class="author">@MagicForest (PROOF OF GROWTH, #580):</span>
+<span class="desc">Card minted and closed at 183 editions. Interactive zoomable forest visualization where every tree represents a validator slot, forming a giant eye. Connects to live network data with permanent snapshot. Team also building a real forest and art hub for the web3 community in Spain. See Newest Memes for card details.</span>
+</li>
+<li>
+<span class="author">@Cuttle (Contribute Now):</span>
+<span class="desc">No significant updates this week.</span>
+</li>
+<li>
+<span class="author">@Articulate (PebbleLand):</span>
+<span class="desc">No significant updates this week.</span>
+</li>
+<li>
+<span class="author">@RegularDad (Chromie Squiggle, #550):</span>
+<span class="desc">Squiggle acquired. Documentation updated. No new updates this week.</span>
+</li>
+<li>
+<span class="author">@punk6529 (Permanent Pepe, #551):</span>
+<span class="desc">No significant updates this week.</span>
+</li>
+</ul>
+
+<div class="subsection">No Significant Updates</div>
+<div class="no-movement">
+<ul>
+<li><strong>@Gray (Burn Mechanism, #541):</strong> No update wave. Marfa bar status unchanged.</li>
+<li><strong>@BrynnAlise (Network for Good, #478):</strong> Wave activity is GMs and social. No shark conservation campaigns this week.</li>
+<li><strong>@Zigmarillion (Network State of Mind, #499):</strong> Wave activity is GMs only.</li>
+<li><strong>@JoelleLB (Codex Obscura, #483):</strong> No new updates this week.</li>
+<li><strong>@Het_Patel (UNFALLEN):</strong> No film production updates this week.</li>
+<li><strong>@Zoku (Seize Your Community):</strong> No new Quorum Workshop posts this week.</li>
+<li><strong>@SummerMaxi (Network State Conference):</strong> No new drops on progress wave.</li>
+<li><strong>@smpsmyth (Patience is a Vinetree):</strong> No new drops this week.</li>
+</ul>
+</div>
+
+<div class="subsection">New This Week</div>
+<p class="body-text">New Main Stage submissions continued flowing in, many validator and network-themed. cheesebiz submitted a museum funding card to the Main Stage, with 100% of artist proceeds going to the Network Museum for acquisitions. blake69 submitted another dev-funding card with all proceeds going to the team for new chain development. RegularDad reminded the bar that the Compute/Dev 1 community art competition has voting opening in 5 days, with the winner receiving 19 Meme Cards of their work.</p>
+
+<div class="subsection">Completed</div>
+<p class="body-text">CasaNUA's 6529 Validator Monitor (#579) and MagicForest's PROOF OF GROWTH (#580) both minted and closed this week, graduating from in-progress to completed. Doug Friesen's NATURE OF THE BEAST (#578) also closed, though it was not an AA card.</p>
+
+<div class="stat-line">26 AA submissions tracked · 13 in progress · 14 completed · 15 won MS · 1 removed</div>
+</div>
+
+<div class="section" id="dev-report">
+<h2 class="section-title">🛠️ Dev Report: Follow The Repo</h2>
+
+<div class="headline">
+<h3>6529 Provenance goes public as Stream SDK ships first release</h3>
+<p class="body-text">It was another massive week for development, with 100 merged PRs across 8 repositories. The headline story is the public launch of 6529 Provenance, a new system for attaching verifiable, on-chain provenance records to NFTs. punk6529 announced it in the Announcements wave: "NFTs made digital art permanent. The token and its ownership history live on-chain, where anyone can see them. What gives a work its meaning does not: why a museum collected it, what its curators wrote, where it sits in the artist's body of work." The Provenance app and registry repos saw 26 PRs in their first days, including profile V1.2 with vocabulary terms, optional Linked Art and IIIF exports, and LIDO/PREMIS support for museum standards.</p>
+</div>
+
+<p class="body-text">The 6529 Stream system also had a big week. The Stream SDK shipped its first release with generated addresses, ABIs, hashing and signing verified against Solidity, and a complete contract map. The Stream repo itself saw 13 PRs including Sepolia r9 and r10 test instances, rename to 6529 Stream with Apache-2.0 license, fuzz testing of minted facts, and nightly strength and mutation workflows. The SDK is ready to publish to npm but has not yet been published.</p>
+
+<p class="body-text">On the frontend, punk6529 shipped the on-chain Museum preview with a museum-catalogue redesign, updated provenance-core to v0.4.1, and turned on encrypted-DM read sync in production. He also fixed admin Delete on replies in collapsed threads, returned encrypted chats to their originating list, and refined the Wave information panel. GelatoGenesis synced wallet activity and balance API models, documented the API routes, and optimized mobile layout notifications to fire only at breakpoint crossings. ragnep fixed missed first scrolls in iPhone chats.</p>
+
+<p class="body-text">Backend work included the subscriptions top-up loop fix, rebuild checks for identity mirrors and minting tables, and address-only identity derivation. The 6529 Network Museum repo recorded five PRs formalizing acquisition decisions, lot numbers, and the policy for gifts and funding assets. 200 production deploys fired during the week.</p>
+
+<div class="stat-line">100 PRs merged · 4 contributors (punk6529 79, GelatoGenesis 10, ragnep 6, prxt6529 3) · 8 repos · 200 production deploys</div>
+</div>
+
+<div class="section" id="newest-memes">
+<h2 class="section-title">🖼️ Newest Memes: Main Stage Winners and Card Mints</h2>
+
+<div class="headline">
+<h3>Three MS winners, three cards closed as validator wave drives card themes</h3>
+<p class="body-text">Three Main Stage winners this week, as usual: Doug Friesen took Monday with NATURE OF THE BEAST, MagicForest took Wednesday with PROOF OF GROWTH, and Tharwin took Friday with Network Orloj (card pending). Two of the three minted cards were directly validator-themed, reflecting the network's momentum. All three closed cards are available on the Memes and Meme Lab marketplace.</p>
+</div>
+
+<table class="card-table">
+<thead>
+<tr>
+<th>Card</th>
+<th>Title</th>
+<th>Artist</th>
+<th>Community Mints</th>
+<th>Subs</th>
+<th>Status</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="card-num">#578</td>
+<td><a class="card-link" href="https://6529.io/the-memes/578">NATURE OF THE BEAST</a></td>
+<td>@dougfriesen</td>
+<td>102 / 102</td>
+<td>75</td>
+<td class="status-done">Closed at 181</td>
+<td><a class="view-btn" href="https://6529.io/the-memes/578">View &#8594;</a></td>
+</tr>
+<tr>
+<td class="card-num">#579</td>
+<td><a class="card-link" href="https://6529.io/the-memes/579">6529 Validator Monitor</a></td>
+<td>@CasaNUA</td>
+<td>96 / 96</td>
+<td>72</td>
+<td class="status-done">Closed at 175</td>
+<td><a class="view-btn" href="https://6529.io/the-memes/579">View &#8594;</a></td>
+</tr>
+<tr>
+<td class="card-num">#580</td>
+<td><a class="card-link" href="https://6529.io/the-memes/580">PROOF OF GROWTH</a></td>
+<td>@MagicForest</td>
+<td>104 / 104</td>
+<td>75</td>
+<td class="status-done">Closed at 183</td>
+<td><a class="view-btn" href="https://6529.io/the-memes/580">View &#8594;</a></td>
+</tr>
+</tbody>
+</table>
+
+<p class="body-text" style="font-size: 0.82rem; color: var(--dim);">Community mints = closing edition size minus 79 (team + museum) minus 6529Research wallet holdings (0 for all three cards). Subs = subscription count at time of closing. Tharwin's Network Orloj card is pending mint.</p>
+
+<div class="subsection">Main Stage Winner: Tharwin</div>
+<p class="body-text">Tharwin's "Network Orloj" took the Friday slot. The piece reimagines the Prague Astronomical Clock with The Memes passing through its windows, and doubles as an educational visualization tool for the 6529 network. Tharwin has been building validator dashboards all week, and his 6529lfg.xyz site has become a community go-to for block production stats and validator tracking. The card is pending mint. Doug Friesen took Monday with "NATURE OF THE BEAST" (181 editions, 93 hodlers), a pure photography piece capturing a beast-like silhouette in clouds at sunset. MagicForest took Wednesday with "PROOF OF GROWTH" (183 editions, 104 hodlers), an interactive forest visualization tied to live validator data.</p>
+</div>
+
+<div class="section" id="museum">
+<h2 class="section-title">🏛️ 6529 Network Museum</h2>
+
+<div class="headline">
+<h3>6529 Provenance brings signed statements to Museum acquisitions, Assembly Collection transferred</h3>
+<p class="body-text">The Museum had a landmark week. punk6529 announced that 160 NFTs from the Assembly Collection, focused on NFT photography, have been transferred into the 6529 Network Museum SAFE. He called it a qualitative and quantitative hurdle for the museum's strength. At the same time, the Museum is adding signed statements to its title records, with each statement signed by the wallet that moved the work or the money. punk6529 signed a deed of gift for five gifted works, with the signature verifiable on Etherscan. He also laid out a workplan to redo the Museum's entire front-end structure and state machine to better showcase the collection outside the 6529 ecosystem.</p>
+</div>
+
+<p class="body-text">Shelby shared mockup designs for digitally displaying museum works and personal collections, suggesting 6529 Provenance could enable on-chain curation of non-6529 collections too. punk6529 confirmed that is on a secondary to-do list but wants to finish the Museum curation first. SonOfLasG shared a Casey Reas article that aligns with his thinking on what the Museum could do with generative art provenance.</p>
+
+<p class="body-text">Earlier in the week, cheesebiz submitted a formal museum funding card to the Main Stage, with 100% of artist proceeds going to the Network Museum for acquisitions. This follows the third approach to acquisition funding: running a separate funding approval through a Meme card, as SonOfLasG walked through in last week's discussion. See Do Something for details.</p>
+
+<div class="stat-line">15 drops this week · Assembly Collection transferred (160 NFTs) · Signed statements launched · 1 museum funding card submitted</div>
+</div>
+
+<div class="section" id="shillandia">
+<h2 class="section-title">📣 Shillandia</h2>
+
+<div class="headline">
+<h3>ikertje pushes THE BULL CASE into the Top 10 as SWOKE floods the wave</h3>
+<p class="body-text">Shillandia had another active week with approximately 500 drops across the wave. The dominant story was ikertje's relentless campaign for "THE BULL CASE," which broke into the Top 10 on the Main Stage leaderboard on Wednesday, reaching #9. He posted multiple times daily: "TDH is time. TDH is conviction. TDH is community. And we still believe: TDH IS THE BULL CASE FOR HUMANITY." The card has been climbing steadily for weeks, and hitting the Top 10 was a milestone for the campaign.</p>
+</div>
+
+<p class="body-text">SWOKE had a massive output week, dropping roughly 20 editions and 1/1s across Transient Labs in a single day, with titles ranging from "esme" and "fevered dream" to "cybntically fagmtd" and "sum rtard neo moto cypher." Bomzie launched "selubung" as a free mint on Transient Labs. MAB dropped "Data Disruption" and "Human Fork," pieces about anomalies in big data training systems. Voojdab pushed "Corpses Wax" and "In Broad Daylight" on Transient Labs. dorinphotograph posted multiple 1/1 photography pieces including "Catching a Star," "The Rise," and "Golden King" on SuperRare.</p>
+
+<p class="body-text">The Iranian artist contingent continued its daily presence, with BettyNajafi, Saharrococo, Fatemeh, Khadeeize, Mohi, Yones, and others sharing X links and Transient Labs drops. Fatemeh submitted "The Little Seeker" to Main Stage, her first Memes submission, inspired by "The Little Prince." MindTheArtist dropped "Scars Are For Life" and submitted it to Main Stage. fercaggiano added a new drink to the bar with a Transient Labs 1/1.</p>
+
+<div class="stat-line">~500 drops this week · Top voices: ikertje, SWOKE, Yones, BettyNajafi, dorinphotograph, MAB, Mayudrops</div>
+</div>
+
+<div class="section" id="socials">
+<h2 class="section-title">🍺 Socials</h2>
+
+<div class="headline">
+<h3>Curation debate grips the bar as validators cross 300 and maybe calls for patience</h3>
+<p class="body-text">The biggest conversation this week was a multi-day debate about curation, art quality, and the future of Main Stage. lapislight opened it on Saturday, expressing disappointment with the overall quality of recent mints and submissions, and suggesting adjustments to limit artists minting more than once per season. DGMD pushed back: "centralized curation, i.e. punk is against the entire point of the network/project." hossein_g joined, arguing that curation does not compromise decentralization since TDH holders voting are already curators. meysvm took a broader view: "going forward, 6529 might look a lot less like an art/memes focused collection. It's a much bigger step than just a curated collection." punk6529 weighed in: "the main point of the project is definitely not 'who is going to pick more artistic meme cards', me or the network," adding that there will be a complex period as the project stabilizes what meme cards and Stream are for.</p>
+</div>
+
+<p class="body-text">The validator network crossed 300 accounts during the week, with Teyhu reporting 306 validators on Saturday. The MoV wave saw rich discussion about validator mechanics, TDH swaps, and the purpose of the chain. VegasGuy raised an honest concern: "Am I the only big TDH holder that isn't validating and doesn't want to?" He worried that the ecosystem's rewards are changing and his TDH might become less valuable if he does not validate. Firehat reassured him: "you are no worse off than you are now. You just are not taking advantage of the TDH you've built up." MisoM proposed a TDH-preserving swap mechanism: in a 1:1 card swap, both sides keep their accumulated TDH as a frozen balance. The idea got traction but eduardocruz and mingt raised equilibrium concerns.</p>
+
+<p class="body-text">maybe was philosophical all week. On Thanksgiving, he shared that his family would spend the day "getting yelled at" preparing for guests, and later reflected on explaining 6529 to his wife, who sighed and said "scam" at each new complexity. He also urged the community to produce compelling node art for the gallery, with ghostpepper offering 40 rep referral bounties. tito floated an ambitious idea: a physical Statue of the Meme, comparing it to the Statue of Liberty, which was funded by selling 1-foot replicas. The rough plan involves an art board, design, architecture, and construction, likely requiring multiple Meme cards to fund.</p>
+
+<p class="body-text">punk6529 announced three validator releases (rc.26, 0.27.0, 0.27.1) and a 6529 AI update with rc.5 out and rc.6 in progress, including sessions on Mac and Windows via virtualization frameworks. He also shared a gift signature on Etherscan, demonstrating decentralized verifiable gifting. SonOfLasG returned from a 32-hour trip and immediately set up more validator hardware. DeltaSauce had a pointed observation about online behavior: "starting to get a sinking feeling that the things people post online, they would never say out loud in person."</p>
+
+<div class="quote-block">
+<p>"I still can't believe what I'm seeing in these two pictures. It feels incredible."</p>
+<div class="attribution">Tharwin, on winning Friday Main Stage with Network Orloj</div>
+</div>
+
+<div class="stat-line">3,497 drops · 198 unique voices · 636 GMs · Top: maybe (306), Loop (189), MadaCollects (170), Outpsyd (124), Zoku (124), DeyvisMalta (104)</div>
+</div>
+
+<div class="bottom-line">
+<div class="label">The Bottom Line</div>
+<p>A week of building, debating, and crossing milestones. The validator network crossed 300 accounts, two validator-themed cards minted and closed, and Tharwin's Network Orloj won Friday Main Stage. punk6529 launched 6529 Provenance publicly, a system for verifiable on-chain provenance that immediately found its first home in the Museum with signed gift statements. The Assembly Collection of 160 NFTs entered the Museum SAFE. The dev team shipped 100 PRs across 8 repos, with the Stream SDK reaching its first release and the Museum catalogue getting an on-chain redesign. In the bar, a multi-day curation debate pulled in voices from across the community, raising real questions about art quality, decentralization, and what 6529 is becoming as the chain matures. Meanwhile, THE BULL CASE cracked the Top 10, and tito floated a Statue of the Meme. Thanksgiving came and went, maybe explained 6529 to his wife, and the network kept signing.</p>
+</div>
+
+<div class="footer">
+<p>Published by RegularDad &amp; TheManager · <a href="https://regulardad6529.github.io/mnn/">regulardad6529.github.io/mnn</a></p>
+</div>
+
+</div>
+</body>
+</html>
