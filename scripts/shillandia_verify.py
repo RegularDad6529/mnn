@@ -23,14 +23,13 @@ print("=== TAB COUNT VERIFICATION ===")
 total_cards = 0
 for tab_id, tab_name in TABS:
     # Find the section content
-    # Pattern: id="tab_id" ... to the next tab section or end
     start_marker = f'id="{tab_id}"'
     start_idx = html.find(start_marker)
     if start_idx == -1:
         print(f"  {tab_name}: TAB SECTION NOT FOUND")
         errors.append(f"Tab section '{tab_id}' not found")
         continue
-    
+
     # Find the end - next tab section or closing
     end_idx = len(html)
     for other_id, _ in TABS:
@@ -40,22 +39,23 @@ for tab_id, tab_name in TABS:
         other_idx = html.find(other_marker, start_idx + 1)
         if other_idx != -1 and other_idx < end_idx:
             end_idx = other_idx
-    
+
     section_html = html[start_idx:end_idx]
-    
+
     # Count drop-cards in this section
     cards = re.findall(r'class="drop-card\s+(\w+)"', section_html)
     actual_count = len(cards)
     total_cards += actual_count
-    
+
     # Find the declared count in the tab button
-    count_pattern = rf"showTab\('{tab_id}'\)\">{re.escape(tab_name)}\s*<span class=\"tab-count\">(\d+)</span>"
+    # Format: showTab('tab_id')">Tab Name <span class="tab-count">(NNN)</span>
+    count_pattern = rf"showTab\('{tab_id}'\)\">{re.escape(tab_name)}\s*<span class=\"tab-count\">\((\d+)\)</span>"
     count_match = re.search(count_pattern, html)
     declared_count = int(count_match.group(1)) if count_match else -1
-    
+
     match = "✓" if actual_count == declared_count else "✗"
     print(f"  {match} {tab_name}: declared={declared_count}, actual={actual_count}")
-    
+
     if actual_count != declared_count:
         errors.append(f"{tab_name}: declared {declared_count} vs actual {actual_count}")
         fixes.append(("tab_count", tab_id, tab_name, actual_count, declared_count))
@@ -64,7 +64,7 @@ print(f"\n  Total cards: {total_cards}")
 
 # 2. Check subtitle total
 print("\n=== SUBTITLE VERIFICATION ===")
-subtitle_match = re.search(r'(\d+)\s*drops listed', html)
+subtitle_match = re.search(r'(\d+)\s*drops tracked', html)
 subtitle_total = int(subtitle_match.group(1)) if subtitle_match else -1
 match = "✓" if subtitle_total == total_cards else "✗"
 print(f"  {match} Subtitle: {subtitle_total} vs actual total: {total_cards}")
@@ -79,7 +79,7 @@ for tab_id, tab_name in TABS:
     start_idx = html.find(start_marker)
     if start_idx == -1:
         continue
-    
+
     end_idx = len(html)
     for other_id, _ in TABS:
         if other_id == tab_id:
@@ -87,7 +87,7 @@ for tab_id, tab_name in TABS:
         other_idx = html.find(f'id="{other_id}"', start_idx + 1)
         if other_idx != -1 and other_idx < end_idx:
             end_idx = other_idx
-    
+
     section_html = html[start_idx:end_idx]
     open_divs = len(re.findall(r'<div\b', section_html))
     close_divs = len(re.findall(r'</div>', section_html))
@@ -123,23 +123,23 @@ else:
 if fixes:
     print("\n=== APPLYING FIXES ===")
     new_html = html
-    
+
     for fix in fixes:
         if fix[0] == "tab_count":
             _, tab_id, tab_name, actual, declared = fix
-            old = f'showTab(\'{tab_id}\')">{tab_name} <span class="tab-count">{declared}</span>'
-            new = f'showTab(\'{tab_id}\')">{tab_name} <span class="tab-count">{actual}</span>'
-            new_html = new_html.replace(old, new)
+            old_str = f'showTab(\'{tab_id}\')">{tab_name} <span class="tab-count">({declared})</span>'
+            new_str = f'showTab(\'{tab_id}\')">{tab_name} <span class="tab-count">({actual})</span>'
+            new_html = new_html.replace(old_str, new_str)
             print(f"  Fixed tab count: {tab_name} {declared} → {actual}")
         elif fix[0] == "subtitle":
             _, actual_total = fix
-            old_match = re.search(r'(\d+)\s*drops listed', new_html)
+            old_match = re.search(r'(\d+)\s*drops tracked', new_html)
             if old_match:
                 old_text = old_match.group(0)
-                new_text = f"{actual_total} drops listed"
+                new_text = f"{actual_total} drops tracked"
                 new_html = new_html.replace(old_text, new_text)
-                print(f"  Fixed subtitle: → {actual_total} drops listed")
-    
+                print(f"  Fixed subtitle: → {actual_total} drops tracked")
+
     # Write fixed HTML
     with open("/home/prenode/mnn/shillandia.html", "w") as f:
         f.write(new_html)
