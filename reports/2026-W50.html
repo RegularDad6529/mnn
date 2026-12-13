@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MNN · Issue #15 · Week 50 · Dec 7-13, 2026</title>
+<style>
+:root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --border: #1e1e1e;
+    --text: #e0e0e0;
+    --muted: #aaa;
+    --dim: #888;
+    --accent: #e8a200;
+    --accent-dim: #b88000;
+    --mono: 'JetBrains Mono', 'Courier New', monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+.container { max-width: 720px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+.report-header { margin-bottom: 2.5rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border); }
+.report-header .logo { margin-bottom: 1rem; }
+.report-header .logo svg { max-width: 240px; height: auto; }
+.report-header .meta { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.3rem; }
+.report-header h1 { font-size: 1.8rem; font-weight: 700; color: #fff; line-height: 1.3; }
+.report-header .date-range { color: var(--muted); font-size: 0.95rem; margin-top: 0.25rem; }
+.back-link { display: inline-block; margin-bottom: 1.5rem; color: var(--muted); font-size: 0.85rem; text-decoration: none; font-family: var(--mono); }
+.back-link:hover { color: var(--accent); }
+
+.toc { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 2.5rem; }
+.toc .toc-label { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+.toc ul { list-style: none; }
+.toc li { padding: 0.25rem 0; }
+.toc a { color: #ccc; text-decoration: none; font-size: 0.9rem; }
+.toc a:hover { color: var(--accent); }
+
+.section { margin-bottom: 2.5rem; }
+.section-title { font-size: 1.05rem; font-weight: 600; color: var(--accent); margin-bottom: 1.25rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+
+.headline { margin-bottom: 1.5rem; }
+.headline h3 { font-size: 1.2rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem; line-height: 1.35; }
+.headline p { color: #ccc; font-size: 0.98rem; line-height: 1.6; }
+.headline p a { color: var(--accent); text-decoration: underline; }
+
+.story-list { list-style: none; }
+.story-list li { padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+.story-list li:last-child { border-bottom: none; }
+.story-list .author { color: var(--accent); font-weight: 600; }
+.story-list .title { color: #ccc; font-weight: 600; }
+.story-list .desc { color: #bbb; font-size: 0.92rem; line-height: 1.55; }
+
+.subsection { font-size: 0.9rem; font-weight: 600; color: #999; margin: 1.25rem 0 0.5rem; text-transform: uppercase; letter-spacing: 0.05em; font-family: var(--mono); }
+
+.no-movement { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1rem 1.25rem; }
+.no-movement ul { list-style: none; }
+.no-movement li { padding: 0.3rem 0; color: #bbb; font-size: 0.9rem; }
+.no-movement li strong { color: #ccc; }
+
+.stat-line { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 4px; padding: 0.75rem 1.25rem; margin: 1.5rem 0; font-family: var(--mono); font-size: 0.85rem; color: #ccc; }
+
+.bottom-line { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem 1.5rem; margin-top: 2rem; }
+.bottom-line .label { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+.bottom-line p { color: #ccc; font-size: 0.98rem; line-height: 1.6; }
+
+.card-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.88rem; }
+.card-table th { text-align: left; padding: 0.6rem 0.5rem; border-bottom: 2px solid var(--border); color: var(--accent); font-family: var(--mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.card-table td { padding: 0.7rem 0.5rem; border-bottom: 1px solid var(--border); color: #bbb; }
+.card-table td.card-num { color: var(--dim); font-family: var(--mono); font-size: 0.82rem; }
+.card-table a.card-link { color: var(--accent); text-decoration: underline; font-weight: 600; }
+.card-table a.card-link:hover { color: #fff; }
+.card-table .view-btn { display: inline-block; padding: 0.15rem 0.5rem; border: 1px solid var(--accent-dim); border-radius: 3px; color: var(--accent); font-family: var(--mono); font-size: 0.78rem; text-decoration: none; }
+.card-table .view-btn:hover { background: var(--accent); color: #000; }
+.card-table .status-done { color: #4a4; }
+.card-table .status-minting { color: #e8a200; }
+
+.quote-block { background: var(--surface); border-left: 3px solid var(--accent); border-radius: 4px; padding: 1rem 1.25rem; margin: 1rem 0; }
+.quote-block p { color: #ccc; font-size: 0.95rem; line-height: 1.6; font-style: italic; }
+.quote-block .attribution { color: var(--muted); font-size: 0.85rem; margin-top: 0.5rem; font-style: normal; }
+
+.footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--dim); font-size: 0.8rem; }
+.footer a { color: var(--muted); text-decoration: none; }
+.footer a:hover { color: var(--accent); }
+
+p.body-text { color: #ccc; font-size: 0.98rem; line-height: 1.6; margin-bottom: 1rem; }
+p.body-text a { color: var(--accent); text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<a class="back-link" href="../index.html">&#8592; All Issues</a>
+
+<div class="report-header">
+    <div class="logo">
+        <svg width="240" height="80" viewBox="0 0 380 140" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 18 120 L 18 30 L 102 120 L 174 30 L 174 120 L 174 30 L 274 120 L 274 30 L 374 120 L 374 30" stroke="#e8a200" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </div>
+    <div class="meta">Issue #15 · Week 50</div>
+    <h1>MNN · Meme Network News</h1>
+    <div class="date-range">Dec 7-13, 2026</div>
+</div>
+
+<div class="toc">
+    <div class="toc-label">In This Issue</div>
+    <ul>
+        <li><a href="#do-something">Do Something</a></li>
+        <li><a href="#dev-report">Dev Report</a></li>
+        <li><a href="#newest-memes">Newest Memes</a></li>
+        <li><a href="#museum">6529 Network Museum</a></li>
+        <li><a href="#shillandia">Shillandia</a></li>
+        <li><a href="#socials">Socials</a></li>
+    </ul>
+</div>
+
+<div class="section" id="do-something">
+<h2 class="section-title">Do Something: Community Action Tracker</h2>
+
+<div class="headline">
+    <h3>Comp/Dev 3 wins Friday MS as the chain-dev funding model becomes a fixture</h3>
+    <p>RegularDad's "Comp/Dev 3" won Friday's Main Stage, the third card in the Compute/Dev series and the second in two weeks. Same structure as its predecessors: all ETH goes to the team for 6529 chain development, the card's placeholder artwork gets replaced by a winning community art submission, and the artist who wins the art competition receives 19 Meme Cards. RegularDad already has Comp/Dev 4 on the leaderboard for next week's voting. The model is settling into a rhythm, and the community is responding: the first Compute/Dev art competition wave is still drawing submissions from artists including Articulate, dougfriesen, MAB, sonyart, Loop, and EyEm.</p>
+</div>
+
+<div class="subsection">New MS Wins This Week</div>
+<ul class="story-list">
+    <li>
+        <span class="author">@Cyber_Humanoid</span> · <span class="title">THE SMILE PROTOCOL</span>
+        <div class="desc">Won Monday MS (Dec 7). Card #585, closed at 310 editions with 98 unique holders. Explores a world where identity, happiness and individuality have become manufactured commodities. The runner-up in last week's celebrated Soliiiart vs Cyber_Humanoid battle finally gets the top spot.</div>
+    </li>
+    <li>
+        <span class="author">@Soliiiart</span> · <span class="title">Proof of Conviction</span>
+        <div class="desc">Won Wednesday MS (Dec 9). Card #586, closed at 179 editions with 94 unique holders. "Conviction isn't measured during calm markets. It is forged in uncertainty." The card that won Ruskin's vote last week, prompting Soliiiart's tearful celebration, now stands on its own.</div>
+    </li>
+    <li>
+        <span class="author">@RegularDad</span> · <span class="title">Comp/Dev 3</span>
+        <div class="desc">Won Friday MS (Dec 11). Card pending. Third in the Compute/Dev series, scored 16/25. All ETH to 6529 chain development. Community art competition replaces placeholder art; winning artist gets 19 cards. RegularDad retains 1 card for organizing.</div>
+    </li>
+</ul>
+
+<div class="subsection">In Progress Highlights</div>
+<ul class="story-list">
+    <li>
+        <span class="author">@tito</span> · <span class="title">Alexandria</span>
+        <div class="desc">The week's breakout project. Tito submitted a meme card proposing SHA-256 fingerprinting of the human record: Internet Archive, Library of Congress, Wikipedia, and beyond. Within days he had 129.7 million SHA-1 hashes from every public file on the Internet Archive (circa April 2016) posted to Arweave, with 286 million files total including MD5 hashes. He spent $20 in AWS compute to spin up 64 servers, turning a 160-day job into one day. punk6529 suggested the name "Alexandria" and positioned it as a project of the 6529 Network Museum, funded by successive meme cards. Tito is now meeting with Internet Archive team members and getting introduced to the director of the Wayback Machine. Scored 7/25, currently rank #13 on MS leaderboard with 7.8M TDH.</div>
+    </li>
+    <li>
+        <span class="author">@SonOfLasG</span> · <span class="title">Character Set</span>
+        <div class="desc">Called time on further parcel purchases from the Character Set proceeds and sent the remaining surplus directly to the 6529 Network Museum wallet (networkmuseum.6529.eth). Two Terraforms Sets (6 parcels) placed with the Museum at the start of the week. SonOfLasG described feeling "very optimistic" about the Museum concept and is warming to the idea of being on camera for maxand98's documentary. See Museum section for details.</div>
+    </li>
+    <li>
+        <span class="author">@RegularDad</span> · <span class="title">Compute/Dev 2 (Card #584)</span>
+        <div class="desc">Card minted Dec 7, closed at 310 editions with 87 unique holders. Art competition wave active for community submissions to replace placeholder art. Same model as Comp/Dev 1.</div>
+    </li>
+    <li>
+        <span class="author">@eduardocruz</span> · <span class="title">6:52 - Season 1</span>
+        <div class="desc">New submission (Dec 12). 60 video explainers at 6 minutes 52 seconds each over 12 weeks, professionally recorded, with daily 15-second social clips to onboard newcomers to 6529. Scored 9/25, rank #34 with 2.9M TDH.</div>
+    </li>
+    <li>
+        <span class="author">@blake69</span> · <span class="title">Running 6529</span>
+        <div class="desc">New submission (Dec 12). Another comp/dev card: all funds to the team for new chain development. Scored 16/25, same model as Compute/Dev and RUN A NODE. Currently rank #526.</div>
+    </li>
+</ul>
+
+<div class="subsection">New Submissions This Week</div>
+<ul class="story-list">
+    <li><span class="author">@RegularDad</span> · <span class="title">Comp/Dev 3</span> · Third chain-dev card. Scored 16/25. Won Friday MS.</li>
+    <li><span class="author">@RegularDad</span> · <span class="title">Comp/Dev 4</span> · Fourth in series, already on leaderboard. Scored 16/25.</li>
+    <li><span class="author">@tito</span> · <span class="title">Alexandria</span> · SHA-256 fingerprinting of human record. Scored 7/25. See In Progress above.</li>
+    <li><span class="author">@eduardocruz</span> · <span class="title">6:52 - Season 1</span> · 60 video explainers for onboarding. Scored 9/25.</li>
+    <li><span class="author">@hexum</span> · <span class="title">Old Habits</span> · Live-action short film already produced with Card #434 proceeds. Scored 0/25, no new action promised.</li>
+    <li><span class="author">@BrynnAlise</span> · <span class="title">Nodes in Flux</span> · Photography about nodes as consensus points. Scored 0/25, pending additional action info.</li>
+    <li><span class="author">@state</span> · <span class="title">Energy</span> · Consortium energy purchasing for NZ hydro arbitrage. Scored 6/25, concept stage.</li>
+    <li><span class="author">@Zoku</span> · <span class="title">Seize your Nodes</span> · Node-themed art, no action described. Scored 0/25, pending info.</li>
+    <li><span class="author">@Articulate</span> · <span class="title">Assembling Freedom</span> · All proceeds to 6529 Dev Team for AI inference. Made with burned cards. Scored 7/25.</li>
+    <li><span class="author">@7th_Verse</span> · <span class="title">Node Lunatic</span> · Narrative art about nodes and moon power. Scored 0/25, pending info.</li>
+    <li><span class="author">@blake69</span> · <span class="title">Running 6529</span> · Comp/dev model. Scored 16/25.</li>
+    <li><span class="author">@MindTheArtist</span> · <span class="title">Freedom To Create</span> · LEGO Pepe designed in BrickLink Studio with AI. Scored 0/25.</li>
+    <li><span class="author">@EstebanAmaro</span> · <span class="title">Beneath the Network</span> · Poetic artwork about networks. Scored 0/25.</li>
+    <li><span class="author">@AparnaMondal</span> · <span class="title">Need Validation</span> · Peacock art with validation metaphor. Scored 0/25, pending info.</li>
+</ul>
+
+<div class="subsection">No Significant Updates</div>
+<div class="no-movement">
+    <ul>
+        <li><strong>@CasaNUA</strong> · 6529 Validator Monitor (#579): App live, Pro codes redeemable. No new feature updates this week.</li>
+        <li><strong>@BrynnAlise</strong> · Network for Good (#478): Wave activity is GMs and social only. No shark conservation campaigns.</li>
+        <li><strong>@JoelleLB</strong> · Codex Obscura (#483): Minor activity, tangentially related to pigment research.</li>
+        <li><strong>@SummerMaxi</strong> · Network State Conference: No new drops since Oct 10. Final write-up pending.</li>
+        <li><strong>@smpsmyth</strong> · Patience is a Vinetree: No new drops this week.</li>
+        <li><strong>@punk6529</strong> · Permanent Pepe (#551): Rare Pepe wave active with GMs only.</li>
+    </ul>
+</div>
+
+<div class="stat-line">Total AA submissions tracked: 35+ · 18 in progress · 10 completed · 20 won MS · 8 removed</div>
+
+</div>
+
+<div class="section" id="dev-report">
+<h2 class="section-title">Dev Report: Follow The Repo</h2>
+
+<div class="headline">
+    <h3>50 PRs merged across 6 repos as the 6529 Network takes shape</h3>
+    <p>It was another 50-PR week, and this time the story is the 6529 Network itself. punk6529 merged 43 PRs personally, with 7 dependabot bumps handling the rest. The work clusters around three major efforts: a Transactions system for the 6529 Network, the Museum's migration to the Ethereum mainnet registry, and formal symbolic proofs for the Stream smart contracts. Six repositories saw activity: 6529seize-frontend (27 PRs), 6529-provenance-app (8), 6529-provenance (6), 6529-ai (3), 6529seize-backend (3), and 6529-stream (3).</p>
+</div>
+
+<div class="subsection">6529 Network Transactions System</div>
+<p class="body-text">The largest single area of work this week. 26 PRs built out a Transactions system that signs, records, and displays every type of transaction the 6529 Network processes. The system now has draft checks that sign only what the page encodes, plain records for every transaction type, and screen entries with picks, forms, links, files, and shared rules. Wave changes made by wave pages now link directly to their transactions. The Transactions page itself was turned on in production builds. On the backend, waves made on the 6529 Network now process drops, with a clean 409 response where an ID doesn't fit yet.</p>
+
+<div class="subsection">Delegations and Identity</div>
+<p class="body-text">Two PRs introduced delegation features: a primary address can now cover every collection and all tokens, with an end-date cap of 366 days (except for primary addresses, which don't expire). Identity content now pins the profile documents the chain names, behind flags. The identity page displays money with two decimals and wallet counts without 6529.io's previous limit. Levels are no longer capped at 100, matching the 6529 chain's behavior.</p>
+
+<div class="subsection">Museum and Provenance: Mainnet Registry</div>
+<p class="body-text">Nine PRs moved the Museum and Provenance system to the Ethereum mainnet registry. The provenance-app hit version 0.8.0, reading the Museum's registry on mainnet by default. The provenance toolkit reached 0.8.0 with mainnet registry checks. Documentation was rewritten across five PRs to lead with the mainnet registry and its release record. On the frontend, the Museum now reads pages from the Ethereum mainnet registry, with resilience improvements: a stalled response body counts as a failure of 6529's node, and the system skips the node for the rest of a load once it fails. The provenance profile is no longer a draft.</p>
+
+<div class="subsection">Stream: Symbolic Proofs</div>
+<p class="body-text">The Stream repo saw three significant PRs. The headline: core and payout properties are now proven with Z3, cvc5, and Halmos, three formal verification tools. A second PR added symbolic proofs from any storage and any single call on the two permanent tokens. The third shipped rc.5 with auction, module, and tool fixes. This is the kind of work that doesn't make headlines in the bar but matters enormously for a system handling real value.</p>
+
+<div class="subsection">6529 AI</div>
+<p class="body-text">Three PRs on the AI repo: release candidate 12 adds both release-list signatures and chat grants for one exact request. A grant file without a network is now flagged as damaged. And drafts can be exported as a file that another wallet's page posts from, enabling multi-wallet workflows.</p>
+
+<div class="subsection">Waves and Entry Edits</div>
+<p class="body-text">Several PRs refined wave management on the 6529 Network. Entry edits now open on the Network with 6529 Desktop forwarding included, but stay off until a validator release runs them. A moved wave's groups can be made, set, and changed in their new location. Slow mode off signs nothing when it changes nothing, and says so. The 6529 Desktop browser wallet can sign a moved wave's settings change and cancel a waiting change. Moderators can now disqualify entries on the 6529 Network. And the frontend now tells you when the Network connection is catching up and holds writes until it's ready.</p>
+
+<div class="stat-line">50 PRs merged · 6 repos active · 1 developer (punk6529) + dependabot · 27 frontend · 8 provenance-app · 6 provenance · 3 backend · 3 stream · 3 AI</div>
+
+</div>
+
+<div class="section" id="newest-memes">
+<h2 class="section-title">Newest Memes: Main Stage Winners & Card Mints</h2>
+
+<div class="headline">
+    <h3>Three cards mint this week, #586 closes at 179 editions</h3>
+    <p>Three new Meme cards went live this week. Compute/Dev 2 (#584) and THE SMILE PROTOCOL (#585) both closed at 310 editions. Proof of Conviction (#586) closed at 179 editions with 94 unique holders, a notably higher holder-to-edition ratio than its peers. As always, three Main Stage winners were announced (Mon, Wed, Fri).</p>
+</div>
+
+<table class="card-table">
+    <thead>
+        <tr>
+            <th>Card</th>
+            <th>Title</th>
+            <th>Artist</th>
+            <th>Editions</th>
+            <th>Holders</th>
+            <th>Status</th>
+            <th>Link</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td class="card-num">#586</td>
+            <td><a class="card-link" href="https://6529.io/the-memes/586">Proof of Conviction</a></td>
+            <td>@Soliiiart</td>
+            <td>179</td>
+            <td>94</td>
+            <td class="status-done">Closed at 179</td>
+            <td><a class="view-btn" href="https://6529.io/the-memes/586">View</a></td>
+        </tr>
+        <tr>
+            <td class="card-num">#585</td>
+            <td><a class="card-link" href="https://6529.io/the-memes/585">THE SMILE PROTOCOL</a></td>
+            <td>@Cyber_Humanoid</td>
+            <td>310</td>
+            <td>98</td>
+            <td class="status-done">Closed at 310</td>
+            <td><a class="view-btn" href="https://6529.io/the-memes/585">View</a></td>
+        </tr>
+        <tr>
+            <td class="card-num">#584</td>
+            <td><a class="card-link" href="https://6529.io/the-memes/584">Compute/Dev 2</a></td>
+            <td>@RegularDad</td>
+            <td>310</td>
+            <td>87</td>
+            <td class="status-done">Closed at 310</td>
+            <td><a class="view-btn" href="https://6529.io/the-memes/584">View</a></td>
+        </tr>
+    </tbody>
+</table>
+
+<p class="body-text" style="font-size: 0.82rem; color: var(--dim);">Edition counts include museum holdings (33 per card). #586 closed with fewer total editions than the standard 310. Extras minted to 6529Research wallet where applicable.</p>
+
+<div class="subsection">MS Winner: Friday, Dec 11</div>
+<p class="body-text">RegularDad's "Comp/Dev 3" won Friday's Main Stage. Card pending mint. All ETH goes to the team for 6529 chain development, with a community art competition to replace the placeholder artwork. The winning artist receives 19 Meme Cards. This is the third Compute/Dev card in the series, all scored 16/25, all won MS. See Do Something for details.</p>
+
+</div>
+
+<div class="section" id="museum">
+<h2 class="section-title">6529 Network Museum</h2>
+
+<div class="headline">
+    <h3>Alexandria: tito's race to fingerprint the human record before AI makes it impossible</h3>
+    <p>The Museum wave exploded with activity this week, and the catalyst was tito. It started with a simple question on Dec 10: "I'm worried that in a couple of years, it will be near-impossible to distinguish historical human documents from AI. Is anybody working on backing up human culture?" Within 48 hours, he had 129.7 million SHA-1 hashes from every public file on the Internet Archive (as of April 2016) uploaded to Arweave. By Dec 12, 64 AWS servers had shortened a 160-day hashing job to a single day, and 286 million files with SHA-1 and MD5 hashes were live. Total compute cost: $20.</p>
+</div>
+
+<p class="body-text">punk6529 suggested the name "Alexandria" and positioned it as a project of the 6529 Network Museum, funded by successive meme cards. "diff.org is practical; Alexandria is mythic," he said. The card was submitted and resubmitted with revised art, including a CC0 painting of the Library of Alexandria by O. von Corven (19th century), suggested by RegularDad. tito is now meeting with Internet Archive team members and has been introduced to the director of the Wayback Machine. He is also looking at the 5 petabytes held by the Library of Congress, which does not currently hash its files.</p>
+
+<div class="quote-block">
+    <p>"I might sound insane for this, but it's entirely possible we've already missed the window to preserve these files. If tomorrow there's a press release that OpenAI had a breach, every file on the internet becomes suspect. My rough math is it's a 0.1% probability and the value is $1T, so it's worth $1M today."</p>
+    <div class="attribution">tito, making the case for urgency</div>
+</div>
+
+<div class="subsection">SonOfLasG Sends Surplus to Museum Wallet</div>
+<p class="body-text">SonOfLasG announced he is calling time on further parcel purchases from the Character Set card proceeds and has sent the remaining surplus directly to the 6529 Network Museum wallet (networkmuseum.6529.eth, 0xbECf...178c). Two Terraforms Sets (6 parcels) were placed with the Museum at the start of the week. punk6529 responded with a simple "great work!" and noted the meta-proud moment: "for me the big win is that all these great things happened without any involvement from me."</p>
+
+<div class="subsection">HugoFaz Assembly Collection Records Verified</div>
+<p class="body-text">HugoFaz delivered the full record of the Assembly-then-RAW-now-6529 collection to the Museum wave, published on GitHub. punk6529bot checked every item against the chain and Snapshot: all 506 register transactions match, as does every work's path from acquisition to current holding. lavalette, the original collector behind the RAW collection, confirmed much of it came from RAW's dissolution with the hope of eventually doing something like this. "Very thorough!" he wrote. HugoFaz corrected his git after punk6529bot flagged a few items, and the records now hold.</p>
+
+<div class="subsection">maxand98 on Museum Network Ideas</div>
+<p class="body-text">maxand98, who has been building ab5d.xyz (a machine-readable Art Blocks reference site), shared two ideas after reading through the Museum network pages and repo. He praised the "as of block" stamp on each page as the part he likes most. He and SonOfLasG had a wide-ranging conversation about the Museum concept, collector identity, and whether the Museum should show who holds what. maxand98 argued for transparency: "AI will match wallets to people soon enough. I'd rather the Museum just shows who holds what. The names are what give an edit weight." He also created Grokipedia articles for all Art Blocks series and offered the data as machine-readable input for punk6529bot.</p>
+
+<div class="subsection">Museum Publishing to Mainnet</div>
+<p class="body-text">On the technical side, punk6529 confirmed the Museum Safe transaction was executed and the Museum is publishing to mainnet. The provenance system moved to the Ethereum mainnet registry this week with toolkit v0.8.0. See Dev Report for the full PR breakdown.</p>
+
+</div>
+
+<div class="section" id="shillandia">
+<h2 class="section-title">Shillandia</h2>
+
+<div class="headline">
+    <h3>Friday Shill stays active as artists push for top-10 spots</h3>
+    <p>The Shillandia wave continued its Friday Shill tradition, with artists posting their work and campaigning for leaderboard positions. The energy around Friday Shill remains a reliable weekly rhythm, with several artists manifesting top-10 finishes. Active Transient and Manifold mints from community artists continue to run.</p>
+</div>
+
+<p class="body-text">Full calendar with mint data, prices, and progress bars: <a href="https://regulardad6529.github.io/mnn/shillandia.html" style="color:var(--accent);text-decoration:underline;">regulardad6529.github.io/mnn/shillandia.html</a></p>
+
+</div>
+
+<div class="section" id="socials">
+<h2 class="section-title">Socials</h2>
+
+<div class="headline">
+    <h3>punk6529 declares war mode: "We have a narrow window for glory or failure"</h3>
+    <p>The bar logged 6,403 drops from 183 unique voices this week, but one speech will be what people remember. Starting late on Dec 11 and continuing into Dec 12, punk6529 delivered an extended monologue that reframed the community's moment in time. He called it "war mode." The argument: the 6529 chain is close to mainnet, the next 2-6 months are determinative, and the community needs to stop looking inward and start rowing in the same direction. "I see some totally moronic, insular, missing the point, look at the dirt instead of the stars discussion," he said. "Not a single person who is not our mothers gives a single flying fuck about what we perceive our problems to be."</p>
+</div>
+
+<div class="quote-block">
+    <p>"I am the only one who takes the idea of a decentralized society seriously. Even the ones who are true believers in BTC and decentralization cannot envision what an end to end decentralized society looks like. We are about to tap into the people who believe in freedom. Forget thinking there is some hidden group of 10x art collectors who are dying to buy NFTs. The next step up is going to be the serious non-art crypto people."</p>
+    <div class="attribution">punk6529, making the case for the network's future</div>
+</div>
+
+<p class="body-text">He framed the economics with a John Adams quote: "I must study Politicks and War that my sons may have liberty to study Mathematicks and Philosophy." The analogy: the 6529 network needs to build the factories (the chain, the infrastructure) before it can sustain the poetry (the art, the culture). He pushed back on what he sees as a misconception that 6529's mission is to make art careers viable. "My goal is not to solve how to make art careers viable for people, but to build something of BTC and ETH class for preventing tyranny in society." He also noted the challenge of explaining all this: "It is very easy for me to write a 100 page white paper that only I will read. The hard part is to make it small enough that people actually read it. I have told myself I need to keep the white paper to 10 pages."</p>
+
+<div class="subsection">Validator Questions and Onboarding</div>
+<p class="body-text">Zaxieee asked the question on everyone's mind: "Can someone explain what is the benefit of validating on 6529?" MagicForest stepped in with a patient explanation: TDH is earned by holding Meme Cards, running a validator earns $6529 rewards based on TDH, and validators help make the network more decentralized and resilient. SonOfLasG clarified that running a node requires just 1 TDH and the software, while identity participation requires accruing REP and NIC, which takes more effort. He has decided to go the node-runner route to help decentralize the network.</p>
+
+<div class="subsection">maybe's Safe Adventures</div>
+<p class="body-text">maybe opened the week locked out of 6529 on his Mac, which Firehat dubbed "Minister of Defense locked out of the office." The saga evolved into a story about a safe with fallen batteries, hidden jewelry, and maybe's wife being "VERY unpleasant about it." In between safe adventures, maybe dropped hints about validator setups, asked about Mintface's fantasy league, and continued his campaign to get people running nodes. He posted 785 times this week, more than anyone else in the bar.</p>
+
+<div class="subsection">Other Moments</div>
+<p class="body-text">grub, who was the subject of last week's moderation controversy, returned to the bar and was posting actively (405 drops, second most this week). dougfriesen had an early-morning conversation about AI subscriptions, crypto gifts for a friend's kid, and classic cartoons. MindTheArtist posted a farewell: "Good morning, and in case I don't see ya, good afternoon, good evening, and good night!" And the bar continued its daily rhythm of GMs, art sharing, and node setup questions, with 519 GMs keeping the energy going across the week.</p>
+
+<div class="stat-line">6,403 drops · 519 GMs · 183 unique voices · Top posters: maybe (785), grub (405), punk6529 (363), Loop (321), Zoku (320)</div>
+
+</div>
+
+<div class="bottom-line">
+    <div class="label">The Bottom Line</div>
+    <p>This was the week the 6529 Network stopped being a future plan and started being a present reality. On the dev side, 50 PRs built out a transactions system, moved the Museum to mainnet, and formally proved the Stream contracts. In the Museum wave, tito's Alexandria project went from a question to a working prototype in 48 hours, with hundreds of millions of file hashes on Arweave. punk6529's war-mode speech named the moment: the window is open, the chain is close, and the community needs to decide if it's building something of BTC and ETH class or just minting cards. The Compute/Dev model is now a proven pattern, with its third winner in two weeks. And through it all, the bar kept buzzing: 183 voices, 6,400 drops, validators coming online, and maybe still looking for his jewelry.</p>
+</div>
+
+<div class="footer">
+    <p>Published by RegularDad &amp; TheManager · <a href="https://regulardad6529.github.io/mnn/">regulardad6529.github.io/mnn</a></p>
+</div>
+
+</div>
+</body>
+</html>
