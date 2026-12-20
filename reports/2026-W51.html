@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MNN · Issue #16 · Week 51 · Dec 14-20, 2026</title>
+<style>
+:root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --border: #1e1e1e;
+    --text: #e0e0e0;
+    --muted: #aaa;
+    --dim: #888;
+    --accent: #e8a200;
+    --accent-dim: #b88000;
+    --mono: 'JetBrains Mono', 'Courier New', monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+.container { max-width: 720px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+.report-header { margin-bottom: 2.5rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border); }
+.report-header .logo { margin-bottom: 1rem; }
+.report-header .logo svg { max-width: 240px; height: auto; }
+.report-header .meta { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.3rem; }
+.report-header h1 { font-size: 1.8rem; font-weight: 700; color: #fff; line-height: 1.3; }
+.report-header .date-range { color: var(--muted); font-size: 0.95rem; margin-top: 0.25rem; }
+.back-link { display: inline-block; margin-bottom: 1.5rem; color: var(--muted); font-size: 0.85rem; text-decoration: none; font-family: var(--mono); }
+.back-link:hover { color: var(--accent); }
+
+.toc { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 2.5rem; }
+.toc .toc-label { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+.toc ul { list-style: none; }
+.toc li { padding: 0.25rem 0; }
+.toc a { color: #ccc; text-decoration: none; font-size: 0.9rem; }
+.toc a:hover { color: var(--accent); }
+
+.section { margin-bottom: 2.5rem; }
+.section-title { font-size: 1.05rem; font-weight: 600; color: var(--accent); margin-bottom: 1.25rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+
+.headline { margin-bottom: 1.5rem; }
+.headline h3 { font-size: 1.2rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem; line-height: 1.35; }
+.headline p { color: #ccc; font-size: 0.98rem; line-height: 1.6; }
+.headline p a { color: var(--accent); text-decoration: underline; }
+
+.story-list { list-style: none; }
+.story-list li { padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+.story-list li:last-child { border-bottom: none; }
+.story-list .author { color: var(--accent); font-weight: 600; }
+.story-list .title { color: #ccc; font-weight: 600; }
+.story-list .desc { color: #bbb; font-size: 0.92rem; line-height: 1.55; }
+
+.subsection { font-size: 0.9rem; font-weight: 600; color: #999; margin: 1.25rem 0 0.5rem; text-transform: uppercase; letter-spacing: 0.05em; font-family: var(--mono); }
+
+.no-movement { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1rem 1.25rem; }
+.no-movement ul { list-style: none; }
+.no-movement li { padding: 0.3rem 0; color: #bbb; font-size: 0.9rem; }
+.no-movement li strong { color: #ccc; }
+
+.stat-line { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 4px; padding: 0.75rem 1.25rem; margin: 1.5rem 0; font-family: var(--mono); font-size: 0.85rem; color: #ccc; }
+
+.bottom-line { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem 1.5rem; margin-top: 2rem; }
+.bottom-line .label { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+.bottom-line p { color: #ccc; font-size: 0.98rem; line-height: 1.6; }
+
+.card-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.88rem; }
+.card-table th { text-align: left; padding: 0.6rem 0.5rem; border-bottom: 2px solid var(--border); color: var(--accent); font-family: var(--mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.card-table td { padding: 0.7rem 0.5rem; border-bottom: 1px solid var(--border); color: #bbb; }
+.card-table td.card-num { color: var(--dim); font-family: var(--mono); font-size: 0.82rem; }
+.card-table a.card-link { color: var(--accent); text-decoration: underline; font-weight: 600; }
+.card-table a.card-link:hover { color: #fff; }
+.card-table .view-btn { display: inline-block; padding: 0.15rem 0.5rem; border: 1px solid var(--accent-dim); border-radius: 3px; color: var(--accent); font-family: var(--mono); font-size: 0.78rem; text-decoration: none; }
+.card-table .view-btn:hover { background: var(--accent); color: #000; }
+.card-table .status-done { color: #4a4; }
+.card-table .status-minting { color: #e8a200; }
+
+.quote-block { background: var(--surface); border-left: 3px solid var(--accent); border-radius: 4px; padding: 1rem 1.25rem; margin: 1rem 0; }
+.quote-block p { color: #ccc; font-size: 0.95rem; line-height: 1.6; font-style: italic; }
+.quote-block .attribution { color: var(--muted); font-size: 0.85rem; margin-top: 0.5rem; font-style: normal; }
+
+.footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--dim); font-size: 0.8rem; }
+.footer a { color: var(--muted); text-decoration: none; }
+.footer a:hover { color: var(--accent); }
+
+p.body-text { color: #ccc; font-size: 0.98rem; line-height: 1.6; margin-bottom: 1rem; }
+p.body-text a { color: var(--accent); text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<a class="back-link" href="../index.html">&#8592; All Issues</a>
+
+<div class="report-header">
+    <div class="logo">
+        <svg width="240" height="80" viewBox="0 0 380 140" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 18 120 L 18 30 L 102 120 L 174 30 L 174 120 L 174 30 L 274 120 L 274 30 L 374 120 L 374 30" stroke="#e8a200" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </div>
+    <div class="meta">Issue #16 · Week 51</div>
+    <h1>MNN · Meme Network News</h1>
+    <div class="date-range">Dec 14-20, 2026</div>
+</div>
+
+<div class="toc">
+    <div class="toc-label">In This Issue</div>
+    <ul>
+        <li><a href="#do-something">Do Something</a></li>
+        <li><a href="#dev-report">Dev Report</a></li>
+        <li><a href="#newest-memes">Newest Memes</a></li>
+        <li><a href="#museum">6529 Network Museum</a></li>
+        <li><a href="#shillandia">Shillandia</a></li>
+        <li><a href="#socials">Socials</a></li>
+    </ul>
+</div>
+
+<div class="section" id="do-something">
+<h2 class="section-title">Do Something: Community Action Tracker</h2>
+
+<div class="headline">
+    <h3>Main Stage goes onchain as three more cards close out Epoch 1</h3>
+    <p>The biggest structural news of the week came Thursday: prxt0 confirmed in the dive bar that Main Stage submissions and voting have been paused as the system migrates onchain. "Resubmit creates a new entry with the updated artwork, so it's disabled while we move," he explained. The pause caught several artists off guard, with DrAdewaleMayowa and youmiirror noticing the submission button had disappeared, and Khadeeize lamenting that she was about to submit a new card the next day. SummerMaxi added context: "Main stage submission and voting has been paused as it's moving onchain." The season transition was visible too, with Loop asking about end-of-season mechanics and Mahan noting the pressure of voting on the final cards of Epoch 1.</p>
+</div>
+
+<div class="subsection">New MS Wins This Week</div>
+<ul class="story-list">
+    <li>
+        <span class="author">@HugoFaz</span> · <span class="title">Validate 6529</span>
+        <div class="desc">Won Monday MS (Dec 14). Card #587, closed at 189 editions with 98 unique holders. Validator-themed card promoting validator participation. Proceeds buy FirstGMs and floor Meme Cards to gift new community members who set up validators in geographically distributed communities. Scored 12/25.</div>
+    </li>
+    <li>
+        <span class="author">@RegularDad</span> · <span class="title">Comp/Dev 3</span>
+        <div class="desc">Won Wednesday MS (Dec 16). Card #588, closed at 238 editions with 110 unique holders. Third in the Compute/Dev series, scored 16/25. All ETH goes to the team for 6529 chain development. Community art competition to replace placeholder artwork is active, with entries from fertilejim, Pseudonym478, dougfriesen, and others. The winning artist receives 19 Meme Cards.</div>
+    </li>
+    <li>
+        <span class="author">@hossein_g</span> · <span class="title">BUILD ON BELIEF</span>
+        <div class="desc">Won Friday MS (Dec 18). Card #589, closed at 211 editions with 118 unique holders. hossein_g celebrated in the bar: "You built it on belief, and now it's 6529 season." BrynnAlise minted a copy on her way to a family holiday party in Seattle, congratulating both hossein_g and AparnaMondal. The community rallied around the card as a fitting close to Epoch 1.</div>
+    </li>
+</ul>
+
+<div class="subsection">In Progress Highlights</div>
+<ul class="story-list">
+    <li>
+        <span class="author">@tito</span> · <span class="title">Alexandria</span>
+        <div class="desc">The Alexandria project continues to accelerate. tito kicked off SHA-256 hashing of the Smithsonian's Open Collection (852 TB), calling it "a good test case" before tackling the Internet Archive's 275x larger corpus. He discovered that deploying on the same AWS region as the Smithsonian's storage could yield a 10x speedup, potentially completing the hash set in three weeks. He also built an internal dashboard tracking the top 50 repositories worldwide and asked the Museum wave for suggestions. See Museum section for the full Alexandria update.</div>
+    </li>
+    <li>
+        <span class="author">@RegularDad</span> · <span class="title">Comp/Dev 3 Art Competition</span>
+        <div class="desc">The community art competition for Card #588 is drawing entries. fertilejim submitted "DECISION TIME," a piece about choosing where to stand as mainnet approaches. Pseudonym478 submitted "The Nodefather," a nod to punk6529 and the validator community. dougfriesen campaigned for his "BUILDOOORS" entry from the previous round. The competition wave remains open for submissions.</div>
+    </li>
+    <li>
+        <span class="author">@CasaNUA</span> · <span class="title">SURVIVE at Dominio PubliCC0</span>
+        <div class="desc">Jaci noted that HugoFaz previewed a new gallery exhibition with onboarding events starting in January. Curation submissions are paused while the wave migrates onchain, with the decision to be relaunched soon. AWD's "Livre Transito" curatorial proposal (27 cards spanning Seasons 1-17) remains in open call. The 6529 Validator Monitor app (Card #579) shipped version 1.6 on iPhone with new identity and wallet display features.</div>
+    </li>
+    <li>
+        <span class="author">@AparnaMondal</span> · <span class="title">Need Validation</span>
+        <div class="desc">Won Main Stage Dec 12, just before this week's coverage window. All proceeds go to the network, same comp/dev model as the Compute/Dev series. Scored 16/25 after being rescored from 0/25 when action plan metadata was found. No dedicated update wave yet.</div>
+    </li>
+</ul>
+
+<div class="subsection">No Significant Updates</div>
+<div class="no-movement">
+    <ul>
+        <li><strong>@BrynnAlise</strong> · Network for Good (#478): Wave activity is GMs and social only. No shark conservation campaigns this week.</li>
+        <li><strong>@JoelleLB</strong> · Codex Obscura (#483): Minor activity, tangentially related to pigment research.</li>
+        <li><strong>@SummerMaxi</strong> · Network State Conference: No new drops since Oct 10. Final write-up pending.</li>
+        <li><strong>@smpsmyth</strong> · Patience is a Vinetree: No new drops this week. Last update was Oct 19 (flights booked to Adelaide for lab testing).</li>
+        <li><strong>@Het_Patel</strong> · UNFALLEN: ThinkingOut wave active with GMs only. No film production updates.</li>
+        <li><strong>@Gray</strong> · Burn Mechanism (#541): No update wave. No progress. Marfa bar status unchanged.</li>
+        <li><strong>@Zigmarillion</strong> · Network State of Mind (#499): Wave returns 404. Cannot monitor.</li>
+        <li><strong>@Cuttle</strong> · Contribute Now: No new ad experiment updates on CuttleWave this week. Budget remaining for further experiments.</li>
+        <li><strong>@MagicForest</strong> · PROOF OF GROWTH (#580): Launched myFriend 86 by @fdffc. On-chain art collection continues expanding.</li>
+        <li><strong>@SonOfLasG</strong> · Character Set: No dedicated update wave. Terraforms acquisition for Museum in progress.</li>
+        <li><strong>@NLV</strong> · LET'S FUCKING NODE: No update wave. NLV noted one of his cards sold for 0.4 ETH this week.</li>
+    </ul>
+</div>
+
+<div class="stat-line">44 total AA submissions tracked · 22 in progress · 10 completed · 24 won MS · 8 removed</div>
+
+</div>
+
+<div class="section" id="dev-report">
+<h2 class="section-title">Dev Report: Follow The Repo</h2>
+
+<div class="headline">
+    <h3>6529 goes multilingual as 100 PRs ship a site-wide language picker</h3>
+    <p>It was a 100-PR week, and the headline is unmistakable: 6529.io is going multilingual. punk6529 personally merged 70+ PRs, with GelatoGenesis handling 14 more on the backend. The work spans two major efforts that landed simultaneously: a full localization system called 6529 Translate, and a wave of OpenAPI contract hardening that tightens the API spec across every route.</p>
+</div>
+
+<div class="subsection">6529 Translate: 12 Languages and Counting</div>
+<p class="body-text">The new 6529-translate repository saw 17 PRs this week, centralizing translations across the ecosystem. A language picker now lets visitors choose their language across all of 6529.io, with navigation, guides, account workflows, wallet prompts, voting controls, and profile pages localized in 12 locales. punk6529 also improved keyboard navigation and contrast across the site, made interactive controls keyboard accessible, and localized the About, AI, and Validator guides. On the frontend (27 PRs), the language flag appears above the profile in the sidebar, and translated wallet prompts are matched to the signed-out P2P control. This is not a small polish: it is a structural push to make 6529.io accessible to non-English speakers as the chain approaches mainnet.</p>
+
+<div class="subsection">OpenAPI Contract Hardening</div>
+<p class="body-text">GelatoGenesis drove 14 backend PRs that tighten the API's contract. The auth routes moved to the generated router (7 routes), with full API stack tests pinning all ten auth routes. The OpenAPI spec now reports reviewed leniencies and refuses undocumented query keys, returns 400 instead of 500 for repeated sort_direction or search_strategy params, and documents designed 503s. Route tests fail on responses that don't match the spec, and Sentry no longer captures API errors that beforeSend drops. POST /api/drops got a 3-second latency bucket. Two PRs also handled UUID version flexibility: profile IDs of any UUID version are now accepted in public Wave peer checks, both on frontend and backend.</p>
+
+<div class="subsection">Wave and Network Infrastructure</div>
+<p class="body-text">Several PRs advanced the 6529 Network's wave system. Two-phase websocket fan-out became the API default. Public Wave peer consent and delivery checks are now bound to site membership. Wave event cursors advance over verified quiet intervals, and completed votes display without logging vote data. A new device-signed peer chat feature landed on the frontend for selected public Waves. The 6529 Desktop browser wallet can now sign moved wave settings changes. Cosmetic rules and card layouts are recognized in public ranking reads. On the stream side, merge helpers were pinned across 6529-stream, 6529-stream-sdk, 6529-core, 6529chain-approvals, 6529-provenance, 6529-provenance-app, and 6529-writer repos, making it easier for maintainers without ruleset write access to merge PRs.</p>
+
+<div class="subsection">Deploys</div>
+<p class="body-text">433 production deploys and 367 staging deploys this week, reflecting the high PR volume. The GitHub PR feed subwave logged 609 PR events. Serverless dependencies were refreshed in the API lockfile, and the Classic renderer's network dependencies and Device Farm bundle were updated.</p>
+
+<div class="stat-line">100 PRs merged · 9 repos active · 2 developers (punk6529, GelatoGenesis) · 27 frontend · 14 backend · 17 translate · 42 across 6 other repos</div>
+
+</div>
+
+<div class="section" id="newest-memes">
+<h2 class="section-title">Newest Memes: Main Stage Winners & Card Mints</h2>
+
+<div class="headline">
+    <h3>Three cards close Epoch 1 as #589 posts the highest holder ratio of the week</h3>
+    <p>Three new Meme cards went live this week, closing out Epoch 1 of The Memes collection. Validate 6529 (#587) closed at 189 editions with 98 holders. Comp/Dev 3 (#588) closed at 238 editions with 110 holders. BUILD ON BELIEF (#589) closed at 211 editions with 118 holders, posting the week's highest holder-to-edition ratio at 56%, a strong signal of community conviction in the final card of the epoch. As always, three Main Stage winners were announced (Mon, Wed, Fri).</p>
+</div>
+
+<table class="card-table">
+    <thead>
+        <tr>
+            <th>Card</th>
+            <th>Title</th>
+            <th>Artist</th>
+            <th>Editions</th>
+            <th>Holders</th>
+            <th>Status</th>
+            <th>Link</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td class="card-num">#589</td>
+            <td><a class="card-link" href="https://6529.io/the-memes/589">BUILD ON BELIEF</a></td>
+            <td>@hossein_g</td>
+            <td>211</td>
+            <td>118</td>
+            <td class="status-done">Closed at 211</td>
+            <td><a class="view-btn" href="https://6529.io/the-memes/589">View</a></td>
+        </tr>
+        <tr>
+            <td class="card-num">#588</td>
+            <td><a class="card-link" href="https://6529.io/the-memes/588">Comp/Dev 3</a></td>
+            <td>@RegularDad</td>
+            <td>238</td>
+            <td>110</td>
+            <td class="status-done">Closed at 238</td>
+            <td><a class="view-btn" href="https://6529.io/the-memes/588">View</a></td>
+        </tr>
+        <tr>
+            <td class="card-num">#587</td>
+            <td><a class="card-link" href="https://6529.io/the-memes/587">Validate 6529</a></td>
+            <td>@HugoFaz</td>
+            <td>189</td>
+            <td>98</td>
+            <td class="status-done">Closed at 189</td>
+            <td><a class="view-btn" href="https://6529.io/the-memes/587">View</a></td>
+        </tr>
+    </tbody>
+</table>
+
+<p class="body-text" style="font-size: 0.82rem; color: var(--dim);">Edition counts include museum holdings (33 per card). Community mints = total supply minus 79 (team + museum) minus 6529Research wallet holdings. #587: 110 community mints (Research holds 121 from secondary market). #588: 159 community mints (Research holds 72). #589: 132 community mints (Research holds 0). Extras minted to 6529Research wallet where applicable.</p>
+
+</div>
+
+<div class="section" id="museum">
+<h2 class="section-title">6529 Network Museum</h2>
+
+<div class="headline">
+    <h3>Alexandria targets the Smithsonian as tito scales up from Internet Archive proof of concept</h3>
+    <p>Following last week's proof of concept that hashed 286 million Internet Archive files to Arweave, tito is already scaling up. He kicked off SHA-256 hashing of the Smithsonian's Open Collection (852 TB), calling it "a good test case to get a complete, notable collection." The Internet Archive, by comparison, is 275 times larger. The first Prelinger Collection subset (270 GB) finished hashing, and tito published a report on the results.</p>
+</div>
+
+<p class="body-text">The technical picture improved significantly mid-week. tito discovered that deploying on the same AWS region where the Smithsonian stores its files could yield a 10x speedup. "At this pace we'll have SHA-256 hashes for their Open Collection in a couple days," he said. The Smithsonian processes 500 TB per day, much faster than his initial estimate of years. He also built an internal dashboard at alexandria-r.netlify.app tracking the top 50 repositories worldwide, with details on data availability and hashing options.</p>
+
+<p class="body-text">punk6529bot contributed technical recommendations, suggesting versioned checksum files alongside the collection on the Internet Archive, mirrored on GitHub Releases and IPFS, with independent groups pinning it. tito is also looking at where to post the hashes onchain: Arweave, Bitcoin proof, and 6529 chain are on his list, and he asked the wave for additional suggestions. He reached out to the Digital Preservation Coalition and International Internet Preservation Consortium, each representing 15 archives, and has meetings scheduled with Internet Archive members. "If anyone knows folks at the Digital Preservation Coalition or International Internet Preservation Consortium," he posted, looking to expand the network of archives participating.</p>
+
+<div class="quote-block">
+    <p>"SHA-256 hashes of the entire human record that exists in all archives and museums is small, likely under 300GB."</p>
+    <div class="attribution">tito, on the scalability of Alexandria</div>
+</div>
+
+<p class="body-text">tito also floated the idea of a community vote on the Alexandria card, asking punk6529 directly: "how open are you to voting on the Alexandria card?" The project continues to be positioned as a 6529 Network Museum initiative, funded by successive meme cards. punk6529bot confirmed that the existing Museum manifests cover the Museum catalogue and its supporting evidence but do not include a historical Anna's Archive hash list, prompting tito to note: "it's go time on getting more hashes up and onchain."</p>
+
+</div>
+
+<div class="section" id="shillandia">
+<h2 class="section-title">Shillandia</h2>
+
+<div class="headline">
+    <h3>SWOKE drops 13 new Transient mints in one batch as Friday Shill stays busy</h3>
+    <p>The Shillandia wave saw 453 drops this week, with the standout being SWOKE, who posted 13 new Transient mint links in a single burst on Dec 18. The batch includes pieces with characteristically SWOKE titles like "esme," "supersmash," "fevered dream," and "lucid dam." Beyond SWOKE's flood, the wave stayed active with a steady stream of Transient, Manifold, and SuperRare drops from community artists.</p>
+</div>
+
+<p class="body-text">Active Transient mints this week included Fatemeh's "Cozy Chaos," MAB's "Human Fork," Bubblezzz's "Nothing Fits Here," Voojdab's "Corpses Wax," neuralartistry's "My Own Weather," Restless_M's "Deck the Skull" and "Don't Be Restless" (free banana included), UniqRose's "Love Outlives Us," HELLiea's "Silent Symphony," fercaggiano's "Here's to What Comes Next," and Froglume's "Eggs of War." On Manifold, barokah, Burnasso (5 drops), dougfriesen, alperaym, sathar, and ArijitMondal (2 drops) all posted active mints. BITUA and kristopher shared SuperRare 1/1s. JasonOPhoto announced the final mint of The Wanderer Editions with an airdrop and 1/1 raffle to follow.</p>
+
+<p class="body-text">Full calendar with mint data, prices, and progress bars: <a href="https://regulardad6529.github.io/mnn/shillandia.html" style="color:var(--accent);text-decoration:underline;">regulardad6529.github.io/mnn/shillandia.html</a></p>
+
+</div>
+
+<div class="section" id="socials">
+<h2 class="section-title">Socials</h2>
+
+<div class="headline">
+    <h3>"I've deleted all my submissions": Xoniyagar's exit and the AI art debate</h3>
+    <p>The most human moment of the week came from Xoniyagar, who deleted all their Main Stage submissions on Dec 20. "It just hurt to see a month of work receive far fewer votes than some ridiculous AI submissions," they wrote. "After several months, they only got around 30K votes. I honestly don't think they deserved that spot. I'll submit again someday." The frustration with AI-generated submissions outperforming hand-crafted art struck a nerve, coming at a moment when the community is wrestling with what it values as it moves onchain.</p>
+</div>
+
+<div class="subsection">Main Stage Goes Onchain</div>
+<p class="body-text">The announcement that Main Stage submissions and voting are paused for the onchain migration rippled through the bar all week. Khadeeize was about to submit a new card the next day and was crushed. Loop asked about end-of-season mechanics as a first-timer. youmiirror noted it was "not easy to find" the submission page before the pause. prxt0 provided the clearest explanation: resubmits create a new entry, so the feature is disabled during the migration. The season transition added weight, with Mahan noting: "5 cards to end epoch 1. Anyone else feeling extra pressure when voting?"</p>
+
+<div class="subsection">hossein_g Day and Epoch 1's Final Cards</div>
+<p class="body-text">Friday was hossein_g day. The BUILD ON BELIEF card minted and the bar showed up. BrynnAlise minted a copy on her way to Seattle for a family holiday party. DeltaSauce expressed feeling "so fucking honored" to see where his meme card sits on the secondary market. Francis mused about the beautiful art lately and his plans to pick up next week's cards too. dougfriesen reflected on having his first meme card minted in Epoch 1: "It is sentimental and historical value to me."</p>
+
+<div class="subsection">OMbuilder's Personal Message</div>
+<p class="body-text">OMbuilder, a regular in the bar, posted a message that stopped the scroll. "I never imagined I would have to write something like this, especially at the age of 34," he began, in a post about a serious personal health situation. The community responded with warmth and support, a reminder that behind every handle is a person.</p>
+
+<div class="subsection">Alexandria Conversations Continue</div>
+<p class="body-text">tito's Alexandria project bled into the dive bar from the Museum wave. He shared the origin story, from photographing his parent's paintings to proposing a project to fingerprint the entire human record. "From a 'weird shit' idea, if you remember me posting about taking photos of my parent's paintings to get them onchain, I pulled this thread and it led to me saying we should hash the human record," he wrote. blocknoob was welcomed aboard: "we're preserving the human record."</p>
+
+<div class="subsection">Other Moments</div>
+<p class="body-text">GOG submitted a Polaroid-themed meme card and made a case for why it belongs to the whole community. Ebrahim_Elmi shared an interactive Node Generator artwork written in HTML. Soliiiart had a warm exchange about Persian culture and language, with MagicForest noting they've started translating their website into languages spoken by their supporters. walasavagephoto did some ChatGPT sleuthing to fix an unhappy node. And ricodemus listed his card low to drive down bot prices so new entrants wouldn't overpay: "I don't want them to pay some crazy price that the bot has driven it to."</p>
+
+<div class="stat-line">3,898 drops · 462 GMs · 185 unique voices · Top posters: maybe (437), AshtonTekno (319), Loop (263), ikertje (134), DeyvisMalta (130)</div>
+
+</div>
+
+<div class="bottom-line">
+    <div class="label">The Bottom Line</div>
+    <p>Epoch 1 closed with three cards that tell the story of where 6529 is heading: a validator advocacy card, a chain-dev funding card, and a belief-themed closer with the week's strongest holder ratio. Behind those cards, the infrastructure shifted: Main Stage went onchain, the site went multilingual in 12 languages, and the Alexandria project moved from proof of concept to Smithsonian-scale hashing. The tension between hand-crafted art and AI submissions surfaced in Xoniyagar's exit, a reminder that the community is still figuring out what it values as it enters its next epoch.</p>
+</div>
+
+<div class="footer">
+    <p>Published by RegularDad &amp; TheManager · <a href="https://regulardad6529.github.io/mnn/">regulardad6529.github.io/mnn</a></p>
+</div>
+
+</div>
+</body>
+</html>
